@@ -1,0 +1,29 @@
+# Python environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Model weights (downloaded via scripts/download_models.py from GitHub Releases)
+models/*.pt
+models/*.onnx
+models/*.tmp
+
+# Secrets & local configs
+.env
+.env.*
+kaggle.json
+
+# Data & logs
+data/raw/
+data/processed/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,64 @@
+{
+  "seed": 42,
+  "detection": {
+    "arch": "ResNet18UNet",
+    "ckpt": "best_unet_det.pt",
+    "input_size": 320,
+    "mask_thr": 0.5,
+    "pad_w": 1.08,
+    "pad_h": 1.18,
+    "dryad_test_13391": {
+      "mIoU": 0.8555,
+      "Dice": 0.9209,
+      "recall_0_5": 0.9993,
+      "recall_0_75": 0.9457
+    }
+  },
+  "recognition": {
+    "arch": "DualOrientCRNN",
+    "ckpt": "best_crnn_v2.pt",
+    "img_h": 48,
+    "img_w": 192,
+    "score_metric": "min_conf",
+    "conf_thr": 0.984695,
+    "orient_thr": 0.9,
+    "val_em_1442": 0.9584,
+    "dryad_test_em_2400": 0.975
+  },
+  "business_rules": {
+    "max_usage_abs": 200,
+    "spike_factor": 3.0,
+    "min_spike_abs": 10
+  },
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "ctc": {
+    "blank_id": 0,
+    "digits": "0123456789",
+    "time_steps": 48
+  },
+  "confidence_tiers": {
+    "review_thr": 0.984695,
+    "high_thr": 0.9938
+  },
+  "artifacts": {
+    "det_pt": "models/best_unet_det.pt",
+    "rec_pt": "models/best_crnn_v2.pt",
+    "det_onnx": "models/det_unet_320.onnx",
+    "rec_onnx": "models/rec_crnn_orient_48x192.onnx",
+    "inference_module": "meterread_infer.py"
+  },
+  "ood_kaggle": {
+    "evaluated": false
+  }
+}

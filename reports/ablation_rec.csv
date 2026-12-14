@@ -1,0 +1,6 @@
+model,params,val_EM(%),val_CER(%),time_s,note
+A: TinyCNN (32x32 gray),94410,40.01,27.82,16.4,Ep 5 final; peak ep 3 Val EM was 43.41%
+B: MobileNetV3-Small (pretrained),1528106,58.46,19.02,42.7,"Equal n-slice baseline (5d: 67.65%, 6d: 31.76%)"
+C0: PlainCRNN - no orient (ep 15/15),3773515,91.68,2.26,130.8,"Multi-factor jump vs B; ref for C (0deg: 93.65%, 180deg: 87.55%)"
+C: DualOrientCRNN (ep 15/15),3776599,95.21,1.22,233.5,"Controlled +3.53% EM vs C0 (+3,084 params)"
+"D: DualOrientCRNN V2 (ep 24/25, 6d x2.5)",3776599,95.84,1.11,389.9,"Locked; Dryad rec_test EM 97.50% (5d: 99.10%, 6d: 89.50%), CER 0.57%"

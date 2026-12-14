@@ -1,0 +1,86 @@
+{
+  "created_utc": "2026-12-13T18:08:45.225085+00:00",
+  "torch": "2.11.0+cu130",
+  "params": {
+    "det": 14325745,
+    "rec": 3776599
+  },
+  "onnx": {
+    "exported": true,
+    "opset": 17,
+    "det_file": "models/det_unet_320.onnx",
+    "rec_file": "models/rec_crnn_orient_48x192.onnx"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4958,
+      "sha256": "485c6b07741303edd1a796bfae609aee4223af0e6ef808229f20badca17e8189"
+    },
+    {
+      "path": "meterread_infer.py",
+      "bytes": 11750,
+      "sha256": "bce9b19cbcba641f201cb9d2e9cdf100d5247c1135ef4d33af45b29b418ed9af"
+    },
+    {
+      "path": "models/best_crnn_v2.pt",
+      "bytes": 15163221,
+      "sha256": "5ca90bcca4d98f4d3a81e63abe6c109c68cf96d5467a6648d9dd517fcf2e92ae"
+    },
+    {
+      "path": "models/best_unet_det.pt",
+      "bytes": 57408739,
+      "sha256": "a01f71f8886594fcbb5d0905b9f4825f9e8c15f92bfd6798e3b859844a26c0bb"
+    },
+    {
+      "path": "models/det_unet_320.onnx",
+      "bytes": 57302275,
+      "sha256": "194c72f45d20efb554623fe9b30b1a53048a50610dc2ddff14752936c7d9076b"
+    },
+    {
+      "path": "models/rec_crnn_orient_48x192.onnx",
+      "bytes": 15097095,
+      "sha256": "3f6eaf798cd81a3f2324e38a631c4335a6b1bbdd5f58a04a8a2f43d2e660f85a"
+    },
+    {
+      "path": "pipeline_config.json",
+      "bytes": 1272,
+      "sha256": "af8b0941ef46410731cf72a9243b7611e2a05397f88388938d5fe9c2d70934c8"
+    },
+    {
+      "path": "reports/ablation_rec.csv",
+      "bytes": 609,
+      "sha256": "a4645aec36a08213bc772024ae079c227bfe93235cb1df227fbc183f51aa3269"
+    },
+    {
+      "path": "reports/det_split.csv",
+      "bytes": 183896,
+      "sha256": "b0c013baa5a1eb57cb72ffe5811b6058c04c41b9e400c563d8acf1b4c4997380"
+    },
+    {
+      "path": "reports/dryad_test_preds_scored.csv",
+      "bytes": 234652,
+      "sha256": "5b3bf29fe9512b3a1fafbd75e94098f3de8550e8973818e2c9d545be7b4ad944"
+    },
+    {
+      "path": "reports/ood_kaggle_labels.csv",
+      "bytes": 51188,
+      "sha256": "9d8ad8b5f934fa3fa431215c39b11e42eb2e50bcc06b12cfcac1d9fdbc275e3b"
+    },
+    {
+      "path": "reports/rec_split.csv",
+      "bytes": 3193619,
+      "sha256": "46f619fa0362211069157e9649adf742b75bcda11322a519b419a3fc893c8d16"
+    },
+    {
+      "path": "reports/val_preds_scored.csv",
+      "bytes": 144499,
+      "sha256": "38e87c43b8264de02fb45523faeff99cbf935743ff9a878e395836ca6c28cf13"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 79,
+      "sha256": "60c947fbea17001985dd66b2a92c90469fbedcf8032ae2c84fef62faf6d01343"
+    }
+  ]
+}
