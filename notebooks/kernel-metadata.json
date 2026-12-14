@@ -1,0 +1,24 @@
+{
+  "id": "foxy0505/meterread-vn-water-meter-reading-anomaly-check",
+  "id_no": 148596337,
+  "title": "MeterRead-VN: Water Meter Reading + Anomaly Check",
+  "code_file": "meterread-vn-water-meter-reading-anomaly-check.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [
+    "tapakah68/yandextoloka-water-meters-dataset",
+    "foxy0505/wheel-water-meter"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "NvidiaTeslaT4"
+}
