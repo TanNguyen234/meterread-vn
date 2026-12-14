@@ -56,6 +56,17 @@ Metrics reported from `pipeline_config.json` and `reports/ablation_rec.csv` on t
 | Selective (`min_conf >= 0.9847`) | 99.25% | 95.04% |
 | Simulated prior rules (`5..30 m³`) | 99.52% | 94.79% |
 
+### Out-of-Distribution (OOD) Evaluation (`Kaggle Yandex Toloka`, n = 1,244)
+
+Evaluated via [`scripts/eval_ood.py`](scripts/eval_ood.py) — full breakdown in [`docs/ood_v1_report.md`](docs/ood_v1_report.md) and [`docs/v1_audit_report.md`](docs/v1_audit_report.md):
+
+| Track | Metric | Result | Notes |
+| --- | --- | ---: | --- |
+| Detector OOD (`ResNet18UNet`) | mIoU / Dice / R@0.5 | 0.5123 / 0.6295 / 64.47% | False-positive hits on printed serial numbers; clips red decimal wheels |
+| Oracle-Crop CRNN OOD (`GT mask`) | `int5_prefix_EM` / `full8_EM` | 26.85% / 9.97% | **72.2%** `int5` EM on `gt_dec3 == 000` (5-wheel integer meters, n=36) |
+| End-to-End OOD | `int5_prefix_EM` / `full8_EM` | 29.02% / 1.85% | Detector crops out red decimals on some 8-wheel meters |
+| Selective Gating (`AUTO_ACCEPT`) | Coverage / `int5_prefix_EM` | 11.90% (148/1,244) / 71.62% | Flags `88.1%` for review; `42/148` false accepts highlight 10x decimal-shift risk |
+
 ---
 
 ## Quickstart (CPU)
@@ -82,8 +93,8 @@ pytest -v
 
 ## Known Limitations (v1)
 
-- **Kaggle OOD (1,244 images):** Listed in `reports/ood_kaggle_labels.csv` but marked `Skipped (RUN_OOD=False)` in v1 — out-of-distribution generalization is not yet measured.
-- **6-digit accuracy gap:** `rec_test` 6-digit EM is **89.50%** vs **99.10%** on 5-digit meters.
+- **OOD domain gap (measured on Kaggle Toloka, 1,244 images):** Detector mIoU drops from `0.8555` (Dryad) to `0.5123` (false positives on serial-number boxes; truncation of 3 red decimal wheels). While `AUTO_ACCEPT` routes `88.1%` of OOD images to `REVIEW`, `42/148` auto-accepted samples include 10x decimal shifts from unseparated red decimal wheels. See [`docs/ood_v1_report.md`](docs/ood_v1_report.md).
+- **6-digit accuracy gap:** `rec_test` 6-digit EM is **89.50%** vs **99.10%** on 5-digit meters (driven largely by rolling-wheel `±1` ambiguity and high-confidence symmetry traps — see [`docs/v1_audit_report.md`](docs/v1_audit_report.md)).
 - **Vietnam real-world domain gap:** Field water meters in Vietnam often feature red decimal wheels, glare/condensation on glass covers, and dark underground meter boxes not covered by Dryad.
 
 ---
@@ -91,7 +102,8 @@ pytest -v
 ## Roadmap
 
 - [x] **Phase 0 — Release v1.0.0:** Clean inference repo, SHA-256 verified Release weights (`v1.0.0`), unit/smoke tests.
-- [ ] **Phase 1 — Audit & AI Verification Gate:** Pull & audit Kaggle training notebook (leakage check, PyTorch/ONNX parity, CPU latency), evaluate Kaggle OOD (1,244) and a Vietnam field eval set, and fix 6-digit / OOD bottlenecks.
+- [x] **Phase 1a — Notebook Audit & OOD Benchmark:** Audited Kaggle notebook ([`docs/v1_audit_report.md`](docs/v1_audit_report.md)) and ran 1,244-image Kaggle OOD evaluation ([`docs/ood_v1_report.md`](docs/ood_v1_report.md)).
+- [ ] **Phase 1b — v1.5 / v2 AI Fixes & VN Field Eval:** Separate integer vs red decimal wheels, add hard-background/letterbox detector training, and verify on a Vietnam water-meter field set.
 - [ ] **Phase 2 — Field Operations App (Hybrid v1):** FastAPI + SQLite backend (reading history, active-learning review queue) + Flutter mobile field app with offline capture queue and AI X-Ray overlay.
 - [ ] **Phase 3 — Edge AI (v2):** INT8 ONNX quantization and on-device inference inside the Flutter app for 100% offline meter reading.
 
