@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeterRead-VN — Field AI Audit & Active-Learning Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">MR</span>
+        <div>
+          <h1>MeterRead-VN <em>Audit Ledger</em></h1>
+          <p class="subtitle">ResNet18-UNet + DualOrientCRNN-12 · Field Telemetry &amp; Active Learning</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="model-pill" class="pill pill-mono">ONNX · loading</span>
+        <button id="btn-open-upload" class="btn btn-secondary" type="button">+ Chấm thử ảnh</button>
+        <a class="btn btn-primary" href="/api/v1/export/active-learning" download="meterread_active_learning_pack.zip">
+          ↓ Export Active-Learning Pack
+        </a>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Telemetry metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Tổng lượt đọc</span>
+        <strong id="kpi-total" class="kpi-value">0</strong>
+        <span id="kpi-source" class="kpi-meta">0 on-device sync</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tỷ lệ Auto-Accept</span>
+        <strong id="kpi-auto" class="kpi-value emerald">0.0%</strong>
+        <span id="kpi-auto-sub" class="kpi-meta">Ngưỡng min_conf ≥ 0.95</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tỷ lệ sửa tay (AL Signal)</span>
+        <strong id="kpi-corr" class="kpi-value cobalt">0.0%</strong>
+        <span id="kpi-corr-sub" class="kpi-meta">0 mẫu gán nhãn lại</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Hàng chờ / Bất thường</span>
+        <strong id="kpi-pending" class="kpi-value vermilion">0</strong>
+        <span id="kpi-anomaly-sub" class="kpi-meta">0 cảnh báo tiêu thụ</span>
+      </article>
+    </section>
+
+    <main class="workbench">
+      <aside class="queue-panel">
+        <div class="panel-head">
+          <h2>Hàng đợi đối soát</h2>
+          <select id="route-filter" class="select-compact" aria-label="Lọc theo tuyến">
+            <option value="">Tất cả tuyến</option>
+          </select>
+        </div>
+        <div class="filter-tabs" role="tablist">
+          <button class="tab active" data-filter="all" type="button">Tất cả</button>
+          <button class="tab" data-filter="REVIEW" type="button">Cần duyệt</button>
+          <button class="tab" data-filter="corrected" type="button">Đã sửa</button>
+          <button class="tab" data-filter="mobile_ondevice" type="button">On-Device</button>
+        </div>
+        <div id="queue-list" class="queue-list"></div>
+      </aside>
+
+      <section class="inspector-panel">
+        <div id="inspector-empty" class="inspector-empty">
+          <p class="empty-title">Chưa chọn bản ghi nào</p>
+          <p class="empty-desc">Chọn một lượt đọc ở danh sách bên trái hoặc bấm <strong>"+ Chấm thử ảnh"</strong> để kiểm tra AI X-Ray trực tiếp trên đồng hồ nước.</p>
+        </div>
+
+        <div id="inspector-body" class="inspector-body hidden">
+          <div class="inspector-head">
+            <div>
+              <div class="meta-line">
+                <span id="det-meter-code" class="mono-tag">WM-0000</span>
+                <span id="det-status-badge" class="status-badge">REVIEW</span>
+                <span id="det-source-badge" class="pill pill-mono">server_predict</span>
+              </div>
+              <h2 id="det-customer">Khách hàng</h2>
+              <p id="det-address" class="muted-line">Địa chỉ</p>
+            </div>
+            <div class="reading-wheels-wrap">
+              <div class="wheels-caption">Chỉ số AI đọc được</div>
+              <div id="det-wheels" class="wheels-row"></div>
+              <div id="det-usage-line" class="usage-line">Kỳ trước: —</div>
+            </div>
+          </div>
+
+          <div id="det-flags" class="flags-row"></div>
+
+          <div class="xray-grid">
+            <div class="xray-card">
+              <div class="card-head">
+                <span>1. Ảnh gốc &amp; Khung phát hiện (ResNet18-UNet)</span>
+                <span id="det-orient-chip" class="mono-chip">0°</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="overlay-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="xray-card">
+              <div class="card-head">
+                <span>2. Dải số nắn phối cảnh (48×256) &amp; Độ tin cậy từng ký tự</span>
+                <span id="det-conf-chip" class="mono-chip">min_conf: —</span>
+              </div>
+              <div class="strip-box">
+                <img id="det-strip-img" alt="Warped meter strip" />
+              </div>
+              <div id="char-bars" class="char-bars"></div>
+            </div>
+          </div>
+
+          <form id="review-form" class="review-box">
+            <div class="review-fields">
+              <label>
+                <span>Nhãn chuẩn hóa (Human Label)</span>
+                <input id="input-human-label" type="text" placeholder="Ví dụ: 00423.037" required />
+              </label>
+              <label class="note-field">
+                <span>Ghi chú hiện trường / Lý do sửa</span>
+                <input id="input-note" type="text" placeholder="VD: Mặt kính mờ, xác nhận bánh xe thứ 5..." />
+              </label>
+            </div>
+            <div class="review-actions">
+              <button class="btn btn-emerald" data-action="confirm" type="submit">✓ Xác nhận khớp AI</button>
+              <button class="btn btn-primary" data-action="correct" type="button" id="btn-correct">✎ Lưu nhãn đã sửa (Active Learning)</button>
+              <button class="btn btn-danger" data-action="flag" type="button" id="btn-flag">⚑ Gắn cờ kiểm tra kỹ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="upload-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Chấm thử ảnh đồng hồ qua Pipeline ONNX</h3>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="upload-form" class="upload-form">
+        <label>
+          <span>Chọn hộ đồng hồ (để nạp prev_reading &amp; lịch sử)</span>
+          <select id="upload-meter-select"></select>
+        </label>
+        <label>
+          <span>Ảnh chụp mặt đồng hồ (.jpg / .png)</span>
+          <input id="upload-file" type="file" accept="image/*" required />
+        </label>
+        <label class="checkbox-row">
+          <input id="upload-req-prev" type="checkbox" checked />
+          <span>Áp dụng kiểm tra đối soát kỳ trước (require_prev)</span>
+        </label>
+        <div class="modal-foot">
+          <button id="btn-submit-upload" class="btn btn-primary" type="submit">Chạy AI Pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

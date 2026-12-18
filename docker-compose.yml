@@ -1,0 +1,9 @@
+services:
+  meterread-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - METERREAD_USE_INT8=1
+    volumes:
+      - ./data/app:/app/data/app

@@ -20,6 +20,7 @@ kaggle.json
 # Data & logs
 data/raw/
 data/processed/
+data/app/
 *.log
 
 # OS / Editor
