@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import sys
 import urllib.error
 import urllib.request
@@ -72,6 +73,11 @@ def main() -> int:
     ap.add_argument("--repo", default=DEFAULT_REPO, help="GitHub repository (owner/name)")
     ap.add_argument("--tag", default=DEFAULT_TAG, help="GitHub Release tag")
     ap.add_argument("--verify-only", action="store_true", help="Only verify existing local model files")
+    ap.add_argument(
+        "--mobile-assets",
+        action="store_true",
+        help="Copy verified INT8 ONNX models into mobile/assets/models/ for Flutter on-device bundling",
+    )
     args = ap.parse_args()
 
     manifest_path = args.root / "manifest.json"
@@ -117,6 +123,15 @@ def main() -> int:
         except (urllib.error.URLError, ValueError, OSError) as exc:
             print(f"[FAIL] {rel_path}: {exc}", file=sys.stderr)
             failed = True
+
+    if args.mobile_assets and not failed:
+        mobile_dir = args.root / "mobile" / "assets" / "models"
+        mobile_dir.mkdir(parents=True, exist_ok=True)
+        for name in ("det_unet_v2_320_int8.onnx", "rec_crnn_v2_48x256_int8.onnx"):
+            src = args.root / "models" / name
+            if src.is_file():
+                shutil.copy2(src, mobile_dir / name)
+                print(f"[COPY] {src} -> {mobile_dir / name}")
 
     return 1 if failed else 0
 
