@@ -63,7 +63,12 @@ def download_file(url: str, dest: Path, expected_bytes: int, expected_sha256: st
 def main() -> int:
     ap = argparse.ArgumentParser(description="Download and SHA-256 verify MeterRead-VN model weights.")
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent, help="Repo root directory")
-    ap.add_argument("--only", choices=["onnx", "all"], default="onnx", help="Download only ONNX models or all (ONNX + PT)")
+    ap.add_argument(
+        "--only",
+        choices=["onnx", "fp32", "int8", "all"],
+        default="onnx",
+        help="Model set: onnx (FP32), int8 (Static QDQ INT8 mobile), fp32, or all",
+    )
     ap.add_argument("--repo", default=DEFAULT_REPO, help="GitHub repository (owner/name)")
     ap.add_argument("--tag", default=DEFAULT_TAG, help="GitHub Release tag")
     ap.add_argument("--verify-only", action="store_true", help="Only verify existing local model files")
@@ -75,11 +80,16 @@ def main() -> int:
         return 1
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    model_entries = [
-        entry for entry in manifest.get("files", [])
-        if entry["path"].startswith("models/")
-        and (args.only == "all" or entry["path"].endswith(".onnx"))
-    ]
+    def _include(rel: str) -> bool:
+        if not rel.startswith("models/"):
+            return False
+        if args.only == "all":
+            return True
+        if args.only == "int8":
+            return rel.endswith("_int8.onnx")
+        return rel.endswith(".onnx") and not rel.endswith("_int8.onnx")
+
+    model_entries = [entry for entry in manifest.get("files", []) if _include(entry["path"])]
     if not model_entries:
         print("ERROR: No matching model entries found in manifest.json", file=sys.stderr)
         return 1

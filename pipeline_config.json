@@ -65,6 +65,8 @@
     "rec_pt": "models/best_crnn_v2_multi.pt",
     "det_onnx": "models/det_unet_v2_320.onnx",
     "rec_onnx": "models/rec_crnn_v2_48x256.onnx",
+    "det_onnx_int8": "models/det_unet_v2_320_int8.onnx",
+    "rec_onnx_int8": "models/rec_crnn_v2_48x256_int8.onnx",
     "inference_module": "meterread_infer.py"
   }
 }

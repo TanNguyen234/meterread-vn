@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "created_utc": "2026-12-18T20:04:33.018150+00:00",
+  "created_utc": "2026-12-18T20:25:42.368759+00:00",
   "torch": "2.11.0+cu130",
   "params": {
     "det": 14325745,
@@ -20,18 +20,8 @@
     },
     {
       "path": "meterread_infer.py",
-      "bytes": 16032,
-      "sha256": "e978fa4beff393cf028e129a1153d7e7d66f74179e8ffb9217d4f003b9fe7c93"
-    },
-    {
-      "path": "pipeline_config.json",
-      "bytes": 1438,
-      "sha256": "113d93e34c333a3721bc3bb8b64de42ac6c964b8d6af62360f8c05bb6163d052"
-    },
-    {
-      "path": "requirements.txt",
-      "bytes": 79,
-      "sha256": "60c947fbea17001985dd66b2a92c90469fbedcf8032ae2c84fef62faf6d01343"
+      "bytes": 16263,
+      "sha256": "bd6611637fce11c609964cf80b786ffa4ea3f846f5e51b849ae05e692baa31bb"
     },
     {
       "path": "models/best_crnn_v2_multi.pt",
@@ -49,9 +39,24 @@
       "sha256": "db0e4a94f9e72bff6010f879a60e2de2af01a6b54ea2ce7bd377ac9f30e2205d"
     },
     {
+      "path": "models/det_unet_v2_320_int8.onnx",
+      "bytes": 14410234,
+      "sha256": "2aa97f2935eeddbffd8cdf4f7cb7365b3ece3a840a1c1d9ac85de56838fe4495"
+    },
+    {
       "path": "models/rec_crnn_v2_48x256.onnx",
       "bytes": 15098885,
       "sha256": "1260b2ffa6ddf920c651dfe249282ec10a4cfa2afd47fd0e688b9ad85f7762b2"
+    },
+    {
+      "path": "models/rec_crnn_v2_48x256_int8.onnx",
+      "bytes": 6198567,
+      "sha256": "cf6d5b23a8cc49f58d5b63044fda875569d20ea7780629797ccc1fa0b1ba7e42"
+    },
+    {
+      "path": "pipeline_config.json",
+      "bytes": 1555,
+      "sha256": "fc6bb2fd122d57246634781a2d686873f8605765e180599a645de701d4e524f9"
     },
     {
       "path": "reports/ablation_rec.csv",
@@ -102,6 +107,11 @@
       "path": "reports/val_preds_scored.csv",
       "bytes": 144499,
       "sha256": "38e87c43b8264de02fb45523faeff99cbf935743ff9a878e395836ca6c28cf13"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 79,
+      "sha256": "60c947fbea17001985dd66b2a92c90469fbedcf8032ae2c84fef62faf6d01343"
     }
   ]
 }

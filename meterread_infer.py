@@ -268,12 +268,19 @@ def validate_reading(
 
 
 class MeterReadONNX:
-    def __init__(self, release_dir: str | Path, providers: list[str] | None = None):
+    def __init__(
+        self,
+        release_dir: str | Path,
+        providers: list[str] | None = None,
+        use_int8: bool = False,
+    ):
         import onnxruntime as ort
 
         self.root = Path(release_dir)
         self.cfg = json.loads((self.root / "pipeline_config.json").read_text(encoding="utf-8"))
-        det_p, rec_p = self.cfg["artifacts"].get("det_onnx"), self.cfg["artifacts"].get("rec_onnx")
+        arts = self.cfg["artifacts"]
+        det_p = arts.get("det_onnx_int8") if use_int8 else arts.get("det_onnx")
+        rec_p = arts.get("rec_onnx_int8") if use_int8 else arts.get("rec_onnx")
         if not det_p or not rec_p:
             raise FileNotFoundError("Missing ONNX model paths in pipeline_config.json.")
         prov = providers or ["CPUExecutionProvider"]
@@ -398,11 +405,12 @@ if __name__ == "__main__":
     ap.add_argument("--n-digits", type=int, choices=[5, 6], default=None)
     ap.add_argument("--prev", default=None)
     ap.add_argument("--require-prev", action="store_true")
+    ap.add_argument("--int8", action="store_true")
     ap.add_argument("--close-ksize", type=int, default=0)
     args = ap.parse_args()
     print(
         json.dumps(
-            MeterReadONNX(args.release_dir).predict(
+            MeterReadONNX(args.release_dir, use_int8=args.int8).predict(
                 args.image,
                 n_digits=args.n_digits,
                 prev_reading=args.prev,

@@ -215,3 +215,19 @@ def test_meterread_onnx_smoke():
     assert res["confidence_tier"] in {"HIGH", "MEDIUM", "LOW"}
     assert isinstance(res["flags"], list)
     assert isinstance(res["rot180"], bool)
+
+
+@pytest.mark.skipif(
+    not (
+        (REPO_ROOT / "models" / "det_unet_v2_320_int8.onnx").is_file()
+        and (REPO_ROOT / "models" / "rec_crnn_v2_48x256_int8.onnx").is_file()
+    ),
+    reason="INT8 ONNX weights not present locally",
+)
+def test_meterread_onnx_int8_smoke():
+    engine = MeterReadONNX(REPO_ROOT, use_int8=True)
+    rng = np.random.default_rng(7)
+    synth = rng.integers(0, 255, size=(360, 480, 3), dtype=np.uint8)
+    res = engine.predict(Image.fromarray(synth), return_strip=False)
+    assert res["status"] == "REVIEW"
+    assert isinstance(res["flags"], list)
