@@ -1,0 +1,19 @@
+{
+  "id": "foxy0505/meterread-vn-v2-multidomain",
+  "title": "meterread-vn-v2-multidomain",
+  "code_file": "train_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": ["gpu", "computer-vision", "ocr"],
+  "dataset_sources": [
+    "foxy0505/wheel-water-meter",
+    "tapakah68/yandextoloka-water-meters-dataset"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

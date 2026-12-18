@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_REPO = "TanNguyen234/meterread-vn"
-DEFAULT_TAG = "v1.0.0"
+DEFAULT_TAG = "v2.0.0"
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:

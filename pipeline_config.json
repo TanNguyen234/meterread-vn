@@ -1,29 +1,37 @@
 {
+  "version": "2.0.0",
   "seed": 42,
   "detection": {
     "arch": "ResNet18UNet",
-    "ckpt": "best_unet_det.pt",
+    "ckpt": "best_unet_det_v2.pt",
     "input_size": 320,
+    "letterbox": true,
+    "letterbox_fill": 114,
     "mask_thr": 0.5,
     "pad_w": 1.08,
     "pad_h": 1.18,
     "dryad_test_13391": {
-      "mIoU": 0.8555,
-      "Dice": 0.9209,
-      "recall_0_5": 0.9993,
-      "recall_0_75": 0.9457
+      "mIoU": 0.8562,
+      "Dice": 0.9214,
+      "recall_0_5": 0.9997,
+      "recall_0_75": 0.9482
+    },
+    "toloka_test_247": {
+      "mIoU": 0.8825,
+      "Dice": 0.9369,
+      "recall_0_5": 1.0,
+      "recall_0_75": 0.9838
     }
   },
   "recognition": {
     "arch": "DualOrientCRNN",
-    "ckpt": "best_crnn_v2.pt",
+    "ckpt": "best_crnn_v2_multi.pt",
     "img_h": 48,
-    "img_w": 192,
+    "img_w": 256,
     "score_metric": "min_conf",
-    "conf_thr": 0.984695,
+    "conf_thr": 0.95,
     "orient_thr": 0.9,
-    "val_em_1442": 0.9584,
-    "dryad_test_em_2400": 0.975
+    "dryad_test_em_2400": 0.9725
   },
   "business_rules": {
     "max_usage_abs": 200,
@@ -44,21 +52,19 @@
   },
   "ctc": {
     "blank_id": 0,
+    "chars": "0123456789.",
     "digits": "0123456789",
-    "time_steps": 48
+    "time_steps": 64
   },
   "confidence_tiers": {
-    "review_thr": 0.984695,
-    "high_thr": 0.9938
+    "review_thr": 0.95,
+    "high_thr": 0.985
   },
   "artifacts": {
-    "det_pt": "models/best_unet_det.pt",
-    "rec_pt": "models/best_crnn_v2.pt",
-    "det_onnx": "models/det_unet_320.onnx",
-    "rec_onnx": "models/rec_crnn_orient_48x192.onnx",
+    "det_pt": "models/best_unet_det_v2.pt",
+    "rec_pt": "models/best_crnn_v2_multi.pt",
+    "det_onnx": "models/det_unet_v2_320.onnx",
+    "rec_onnx": "models/rec_crnn_v2_48x256.onnx",
     "inference_module": "meterread_infer.py"
-  },
-  "ood_kaggle": {
-    "evaluated": false
   }
 }

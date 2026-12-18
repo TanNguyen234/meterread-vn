@@ -1,51 +1,57 @@
 {
-  "created_utc": "2026-12-13T18:08:45.225085+00:00",
+  "version": "2.0.0",
+  "created_utc": "2026-12-18T20:04:33.018150+00:00",
   "torch": "2.11.0+cu130",
   "params": {
     "det": 14325745,
-    "rec": 3776599
+    "rec": 3777113
   },
   "onnx": {
     "exported": true,
     "opset": 17,
-    "det_file": "models/det_unet_320.onnx",
-    "rec_file": "models/rec_crnn_orient_48x192.onnx"
+    "det_file": "models/det_unet_v2_320.onnx",
+    "rec_file": "models/rec_crnn_v2_48x256.onnx"
   },
   "files": [
     {
       "path": "README.md",
-      "bytes": 6475,
-      "sha256": "ace9a16e05932211b942e46db005c67c07290c008e3a6c7c6f508b999dc19855"
+      "bytes": 5912,
+      "sha256": "d4b9a66bc43336892951cf5103d5a6ac9a4199269800f75eda2393b6fbaa785c"
     },
     {
       "path": "meterread_infer.py",
-      "bytes": 11750,
-      "sha256": "bce9b19cbcba641f201cb9d2e9cdf100d5247c1135ef4d33af45b29b418ed9af"
-    },
-    {
-      "path": "models/best_crnn_v2.pt",
-      "bytes": 15163221,
-      "sha256": "5ca90bcca4d98f4d3a81e63abe6c109c68cf96d5467a6648d9dd517fcf2e92ae"
-    },
-    {
-      "path": "models/best_unet_det.pt",
-      "bytes": 57408739,
-      "sha256": "a01f71f8886594fcbb5d0905b9f4825f9e8c15f92bfd6798e3b859844a26c0bb"
-    },
-    {
-      "path": "models/det_unet_320.onnx",
-      "bytes": 57302275,
-      "sha256": "194c72f45d20efb554623fe9b30b1a53048a50610dc2ddff14752936c7d9076b"
-    },
-    {
-      "path": "models/rec_crnn_orient_48x192.onnx",
-      "bytes": 15097095,
-      "sha256": "3f6eaf798cd81a3f2324e38a631c4335a6b1bbdd5f58a04a8a2f43d2e660f85a"
+      "bytes": 16032,
+      "sha256": "e978fa4beff393cf028e129a1153d7e7d66f74179e8ffb9217d4f003b9fe7c93"
     },
     {
       "path": "pipeline_config.json",
-      "bytes": 1272,
-      "sha256": "af8b0941ef46410731cf72a9243b7611e2a05397f88388938d5fe9c2d70934c8"
+      "bytes": 1438,
+      "sha256": "113d93e34c333a3721bc3bb8b64de42ac6c964b8d6af62360f8c05bb6163d052"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 79,
+      "sha256": "60c947fbea17001985dd66b2a92c90469fbedcf8032ae2c84fef62faf6d01343"
+    },
+    {
+      "path": "models/best_crnn_v2_multi.pt",
+      "bytes": 15165929,
+      "sha256": "08434819200beae64f46f4a0035b6ec812837009925794d0d3856b11545449a3"
+    },
+    {
+      "path": "models/best_unet_det_v2.pt",
+      "bytes": 57409285,
+      "sha256": "42e252e80bfad19613799191117897192a4006662cd3edabe549251e8df35207"
+    },
+    {
+      "path": "models/det_unet_v2_320.onnx",
+      "bytes": 57302275,
+      "sha256": "db0e4a94f9e72bff6010f879a60e2de2af01a6b54ea2ce7bd377ac9f30e2205d"
+    },
+    {
+      "path": "models/rec_crnn_v2_48x256.onnx",
+      "bytes": 15098885,
+      "sha256": "1260b2ffa6ddf920c651dfe249282ec10a4cfa2afd47fd0e688b9ad85f7762b2"
     },
     {
       "path": "reports/ablation_rec.csv",
@@ -63,9 +69,19 @@
       "sha256": "5b3bf29fe9512b3a1fafbd75e94098f3de8550e8973818e2c9d545be7b4ad944"
     },
     {
+      "path": "reports/dryad_test_preds_v2.csv",
+      "bytes": 148614,
+      "sha256": "405f3faffde53bf5bff9b822376a2927e9ece7d5a4572240b68ef916b316f5e9"
+    },
+    {
       "path": "reports/ood_kaggle_labels.csv",
       "bytes": 51188,
       "sha256": "9d8ad8b5f934fa3fa431215c39b11e42eb2e50bcc06b12cfcac1d9fdbc275e3b"
+    },
+    {
+      "path": "reports/ood_kaggle_preds_v1.csv",
+      "bytes": 244982,
+      "sha256": "a852c08c11a6f3f6d81e2a22628c3be8343c2a389b53123bfa7e14a59bbe6bd0"
     },
     {
       "path": "reports/rec_split.csv",
@@ -73,14 +89,19 @@
       "sha256": "46f619fa0362211069157e9649adf742b75bcda11322a519b419a3fc893c8d16"
     },
     {
+      "path": "reports/toloka_split_v2.csv",
+      "bytes": 73477,
+      "sha256": "59ad0dcdaf1fdea172a9739fd8e3b0765b64af8c067264a2ac66845e7d2b130c"
+    },
+    {
+      "path": "reports/toloka_test_preds_v2.csv",
+      "bytes": 26974,
+      "sha256": "13e3acb8f7f501864ed2e5cb63dac32640f49798957433b74fbc1ef119da4829"
+    },
+    {
       "path": "reports/val_preds_scored.csv",
       "bytes": 144499,
       "sha256": "38e87c43b8264de02fb45523faeff99cbf935743ff9a878e395836ca6c28cf13"
-    },
-    {
-      "path": "requirements.txt",
-      "bytes": 79,
-      "sha256": "60c947fbea17001985dd66b2a92c90469fbedcf8032ae2c84fef62faf6d01343"
     }
   ]
 }
