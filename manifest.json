@@ -15,8 +15,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 5912,
-      "sha256": "d4b9a66bc43336892951cf5103d5a6ac9a4199269800f75eda2393b6fbaa785c"
+      "bytes": 11265,
+      "sha256": "8270eca236c3c9b2590019b778b9dc12877355cd4e94581fce9f4b02edb16508"
     },
     {
       "path": "meterread_infer.py",

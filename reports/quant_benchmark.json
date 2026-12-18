@@ -1,0 +1,72 @@
+{
+  "dataset": "toloka_test_v2 (n=247, has_dec=241)",
+  "calibration": "80 toloka_train images (role=train, gt_dec3!=000)",
+  "runtime": "onnxruntime 1.32.0 CPUExecutionProvider (Windows x86_64, preloaded RAM, NN+warp median)",
+  "variants": [
+    {
+      "name": "FP32 Baseline",
+      "det_mb": 54.6,
+      "rec_mb": 14.4,
+      "total_mb": 69.0,
+      "det_ms": 225.5,
+      "rec_ms": 33.1,
+      "total_ms": 267.8,
+      "int5_em": 94.74,
+      "full8_em": 83.40,
+      "auto_cov": 81.4,
+      "auto_em": 99.00
+    },
+    {
+      "name": "Dynamic INT8",
+      "det_mb": 13.7,
+      "rec_mb": 3.7,
+      "total_mb": 17.4,
+      "det_ms": 281.3,
+      "rec_ms": 40.6,
+      "total_ms": 331.8,
+      "int5_em": 93.12,
+      "full8_em": 81.74,
+      "auto_cov": 80.6,
+      "auto_em": 98.99
+    },
+    {
+      "name": "Static QDQ INT8",
+      "det_mb": 13.7,
+      "rec_mb": 5.9,
+      "total_mb": 19.7,
+      "det_ms": 123.4,
+      "rec_ms": 22.5,
+      "total_ms": 155.1,
+      "int5_em": 94.33,
+      "full8_em": 83.40,
+      "auto_cov": 78.5,
+      "auto_em": 99.48
+    },
+    {
+      "name": "StatDet + DynRec",
+      "det_mb": 13.7,
+      "rec_mb": 3.7,
+      "total_mb": 17.4,
+      "det_ms": 137.3,
+      "rec_ms": 42.6,
+      "total_ms": 190.5,
+      "int5_em": 94.33,
+      "full8_em": 82.99,
+      "auto_cov": 77.7,
+      "auto_em": 99.48
+    },
+    {
+      "name": "StatDet + FP32Rec",
+      "det_mb": 13.7,
+      "rec_mb": 14.4,
+      "total_mb": 28.1,
+      "det_ms": 172.3,
+      "rec_ms": 39.7,
+      "total_ms": 225.8,
+      "int5_em": 94.74,
+      "full8_em": 83.82,
+      "auto_cov": 79.8,
+      "auto_em": 99.49
+    }
+  ]
+}
