@@ -1,0 +1,17 @@
+{
+  "id": "foxy0505/meterread-vn-apk-builder-cpu",
+  "title": "MeterRead-VN APK Builder CPU",
+  "code_file": "build_apk.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "foxy0505/meterread-mobile-src"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
