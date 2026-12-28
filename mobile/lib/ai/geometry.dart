@@ -30,6 +30,67 @@ class WarpResult {
   const WarpResult(this.strip, this.box);
 }
 
+class QuadMetrics {
+  final double width;
+  final double height;
+  final double aspect;
+  final double centerX;
+  final double centerY;
+  final double areaRatio;
+
+  const QuadMetrics({
+    required this.width,
+    required this.height,
+    required this.aspect,
+    required this.centerX,
+    required this.centerY,
+    required this.areaRatio,
+  });
+}
+
+QuadMetrics measureQuad(List<List<int>> box, int imgW, int imgH) {
+  if (box.length != 4 || imgW <= 0 || imgH <= 0) {
+    return const QuadMetrics(width: 0, height: 0, aspect: 0, centerX: 0, centerY: 0, areaRatio: 0);
+  }
+  double dist(List<int> a, List<int> b) {
+    final dx = (a[0] - b[0]).toDouble();
+    final dy = (a[1] - b[1]).toDouble();
+    return math.sqrt(dx * dx + dy * dy);
+  }
+
+  final e1 = dist(box[0], box[1]);
+  final e2 = dist(box[1], box[2]);
+  final w = math.max(e1, e2);
+  final h = math.min(e1, e2);
+  final cx = (box[0][0] + box[1][0] + box[2][0] + box[3][0]) / 4.0;
+  final cy = (box[0][1] + box[1][1] + box[2][1] + box[3][1]) / 4.0;
+  return QuadMetrics(
+    width: w,
+    height: h,
+    aspect: h > 1e-6 ? w / h : 0.0,
+    centerX: cx,
+    centerY: cy,
+    areaRatio: (w * h) / (imgW * imgH),
+  );
+}
+
+/// Detects the largest foreground mask region and returns its 4 oriented quad corners
+/// in upright `(origW, origH)` pixel coordinates.
+List<Point2D>? detectOrientedQuad(
+  Uint8List binaryMask,
+  int maskW,
+  int maskH,
+  int origW,
+  int origH, {
+  double padW = 1.08,
+  double padH = 1.18,
+  int stride = 1,
+}) {
+  final pts = largestComponentPoints(binaryMask, maskW, maskH, origW, origH, stride: stride);
+  if (pts.isEmpty) return null;
+  return computeOrientedQuad(pts, padW: padW, padH: padH);
+}
+
 LetterboxMeta computeLetterboxParams(int origH, int origW, {int target = 320}) {
   final scale = math.min(target / origW.toDouble(), target / origH.toDouble());
   final newW = math.max(1, (origW * scale).round());
@@ -101,48 +162,69 @@ Uint8List unletterboxBinaryMask(List<double> logits320, LetterboxMeta meta, {int
 }
 
 /// Finds pixels belonging to the largest 4-connected foreground component.
-List<Point2D> largestComponentPoints(Uint8List mask, int mw, int mh, int origW, int origH) {
-  final visited = Uint8List(mw * mh);
+/// Supports [stride] > 1 to reduce BFS pixel visits by stride^2 on large masks.
+List<Point2D> largestComponentPoints(
+  Uint8List mask,
+  int mw,
+  int mh,
+  int origW,
+  int origH, {
+  int stride = 1,
+}) {
+  final st = stride < 1 ? 1 : stride;
+  final gw = (mw + st - 1) ~/ st;
+  final gh = (mh + st - 1) ~/ st;
+  final visited = Uint8List(gw * gh);
   List<int> bestPixels = const [];
   final queue = <int>[];
 
-  for (int i = 0; i < mw * mh; i++) {
-    if (mask[i] == 0 || visited[i] != 0) continue;
-    visited[i] = 1;
-    queue.clear();
-    queue.add(i);
-    int head = 0;
-    while (head < queue.length) {
-      final cur = queue[head++];
-      final cx = cur % mw;
-      final cy = cur ~/ mw;
-      if (cx > 0 && mask[cur - 1] != 0 && visited[cur - 1] == 0) {
-        visited[cur - 1] = 1;
-        queue.add(cur - 1);
+  int isFg(int gx, int gy) {
+    final mx = math.min(gx * st, mw - 1);
+    final my = math.min(gy * st, mh - 1);
+    return mask[my * mw + mx];
+  }
+
+  for (int gy = 0; gy < gh; gy++) {
+    for (int gx = 0; gx < gw; gx++) {
+      final start = gy * gw + gx;
+      if (visited[start] != 0 || isFg(gx, gy) == 0) continue;
+      visited[start] = 1;
+      queue.clear();
+      queue.add(start);
+      int head = 0;
+      while (head < queue.length) {
+        final cur = queue[head++];
+        final cx = cur % gw;
+        final cy = cur ~/ gw;
+        if (cx > 0 && visited[cur - 1] == 0 && isFg(cx - 1, cy) != 0) {
+          visited[cur - 1] = 1;
+          queue.add(cur - 1);
+        }
+        if (cx + 1 < gw && visited[cur + 1] == 0 && isFg(cx + 1, cy) != 0) {
+          visited[cur + 1] = 1;
+          queue.add(cur + 1);
+        }
+        if (cy > 0 && visited[cur - gw] == 0 && isFg(cx, cy - 1) != 0) {
+          visited[cur - gw] = 1;
+          queue.add(cur - gw);
+        }
+        if (cy + 1 < gh && visited[cur + gw] == 0 && isFg(cx, cy + 1) != 0) {
+          visited[cur + gw] = 1;
+          queue.add(cur + gw);
+        }
       }
-      if (cx + 1 < mw && mask[cur + 1] != 0 && visited[cur + 1] == 0) {
-        visited[cur + 1] = 1;
-        queue.add(cur + 1);
+      if (queue.length > bestPixels.length) {
+        bestPixels = List<int>.from(queue);
       }
-      if (cy > 0 && mask[cur - mw] != 0 && visited[cur - mw] == 0) {
-        visited[cur - mw] = 1;
-        queue.add(cur - mw);
-      }
-      if (cy + 1 < mh && mask[cur + mw] != 0 && visited[cur + mw] == 0) {
-        visited[cur + mw] = 1;
-        queue.add(cur + mw);
-      }
-    }
-    if (queue.length > bestPixels.length) {
-      bestPixels = List<int>.from(queue);
     }
   }
 
-  if (bestPixels.length < 16) return const [];
-  final sx = origW / mw.toDouble();
-  final sy = origH / mh.toDouble();
+  final minPx = math.max(4, 16 ~/ (st * st));
+  if (bestPixels.length < minPx) return const [];
+  final sx = origW / gw.toDouble();
+  final sy = origH / gh.toDouble();
   return [
-    for (final idx in bestPixels) Point2D((idx % mw) * sx, (idx ~/ mw) * sy),
+    for (final idx in bestPixels) Point2D((idx % gw) * sx, (idx ~/ gw) * sy),
   ];
 }
 
@@ -311,9 +393,7 @@ WarpResult? warpMeterStrip(
   double padW = 1.08,
   double padH = 1.18,
 }) {
-  final pts = largestComponentPoints(binaryMask, maskW, maskH, orig.width, orig.height);
-  if (pts.isEmpty) return null;
-  final quad = computeOrientedQuad(pts, padW: padW, padH: padH);
+  final quad = detectOrientedQuad(binaryMask, maskW, maskH, orig.width, orig.height, padW: padW, padH: padH);
   if (quad == null) return null;
 
   final dstCorners = [

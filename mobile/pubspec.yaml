@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_onnxruntime: ^1.10.0
+  camera: ^0.12.2
   image: ^4.13.1
   http: ^1.7.0
   image_picker: ^1.2.4
@@ -60,6 +61,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/models/
+    - assets/branding/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

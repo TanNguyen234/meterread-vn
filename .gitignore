@@ -21,6 +21,8 @@ kaggle.json
 data/raw/
 data/processed/
 data/app/
+dist/
+scratch/
 *.log
 
 # OS / Editor

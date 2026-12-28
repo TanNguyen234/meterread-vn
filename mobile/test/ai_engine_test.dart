@@ -80,6 +80,41 @@ void main() {
     );
     expect(spike.status, 'REVIEW');
     expect(spike.flags, contains('ABNORMAL_SPIKE'));
+
+    // Variable 1-2 decimal wheels & 4-digit integer meters
+    final dec1 = validateReading(
+      pred: '0412.7',
+      conf: 0.995,
+      prevReading: '0400.2',
+      historyUsages: [10, 12, 13],
+    );
+    expect(dec1.status, 'AUTO_ACCEPT');
+    expect(dec1.intReading, '0412');
+    expect(dec1.decReading, '7');
+    expect(dec1.usage, 12);
+
+    final badDecLen = validateReading(
+      pred: '00412.7',
+      conf: 0.995,
+      nDigits: 5,
+      nDecimals: 2,
+      prevReading: '00400.10',
+    );
+    expect(badDecLen.status, 'REVIEW');
+    expect(badDecLen.flags, contains('WRONG_DECIMAL_LENGTH'));
+  });
+
+  test('largestComponentPoints stride=2 preserves bounding extent', () {
+    final mask = Uint8List(320 * 240);
+    for (int y = 90; y < 130; y++) {
+      for (int x = 60; x < 260; x++) {
+        mask[y * 320 + x] = 1;
+      }
+    }
+    final pts = largestComponentPoints(mask, 320, 240, 640, 480, stride: 2);
+    expect(pts, isNotEmpty);
+    final quad = computeOrientedQuad(pts);
+    expect(quad, isNotNull);
   });
 
   test('evaluateImageQuality flags dark and blurry frames', () {

@@ -150,7 +150,7 @@ CtcDecodeResult greedyCtcDecode(
   if (parts.length != 2) return (null, null, false);
   final intP = parts[0];
   final decP = parts[1];
-  if (!digitsOnly.hasMatch(intP) || !digitsOnly.hasMatch(decP) || decP.length != 3) {
+  if (!digitsOnly.hasMatch(intP) || !digitsOnly.hasMatch(decP) || decP.isEmpty || decP.length > 3) {
     return (null, null, false);
   }
   return (intP, decP, true);
@@ -167,6 +167,7 @@ ReadingValidationResult validateReading({
   required String pred,
   required double conf,
   int? nDigits,
+  int? nDecimals,
   String? prevReading,
   List<int>? historyUsages,
   double confThr = 0.95,
@@ -211,8 +212,9 @@ ReadingValidationResult validateReading({
   }
 
   final flags = <String>[];
-  final okLen = nDigits != null ? (intPart.length == nDigits) : (intPart.length == 5 || intPart.length == 6);
+  final okLen = nDigits != null ? (intPart.length == nDigits) : (intPart.length >= 4 && intPart.length <= 6);
   if (!okLen) flags.add('WRONG_LENGTH');
+  if (nDecimals != null && (decPart?.length ?? 0) != nDecimals) flags.add('WRONG_DECIMAL_LENGTH');
   if (conf < confThr) flags.add('LOW_CONFIDENCE');
   if (orientProb < orientThr) flags.add('LOW_ORIENT_CONF');
 
