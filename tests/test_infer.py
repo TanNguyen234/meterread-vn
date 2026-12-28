@@ -83,10 +83,21 @@ def test_greedy_ctc_stats_all_blank():
 
 def test_split_reading_parts():
     assert split_reading_parts("00123") == ("00123", None, True)
+    assert split_reading_parts("1234") == ("1234", None, True)
+    assert split_reading_parts("00595.8") == ("00595", "8", True)
+    assert split_reading_parts("00595.82") == ("00595", "82", True)
     assert split_reading_parts("00595.825") == ("00595", "825", True)
-    assert split_reading_parts("00595.82") == (None, None, False)
+    assert split_reading_parts("00595.8254") == (None, None, False)
     assert split_reading_parts("00595..825") == (None, None, False)
     assert split_reading_parts("") == (None, None, False)
+
+
+def test_letterbox_unletterbox_160_output():
+    oh, ow = 1280, 720
+    mask_160 = np.ones((160, 160), dtype=np.uint8)
+    cropped = unletterbox_mask(mask_160, oh, ow)
+    assert cropped.shape == (160, 90)
+    assert cropped.min() == 1
 
 
 def test_validate_reading_auto_accept_and_decimal():
@@ -103,6 +114,21 @@ def test_validate_reading_auto_accept_and_decimal():
     assert res_dec["dec_reading"] == "825"
     assert res_dec["usage"] == 15
 
+    # Variable 1-2 decimal wheels & 4-digit integer meters
+    res_1dec = validate_reading("0412.7", 0.995, prev_reading="0400.2", history_usages=[10, 12, 13])
+    assert res_1dec["status"] == "AUTO_ACCEPT"
+    assert res_1dec["int_reading"] == "0412"
+    assert res_1dec["dec_reading"] == "7"
+    assert res_1dec["usage"] == 12
+
+    res_2dec = validate_reading("00412.75", 0.995, n_digits=5, n_decimals=2, prev_reading="00400.10")
+    assert res_2dec["status"] == "AUTO_ACCEPT"
+    assert res_2dec["usage"] == 12
+
+    res_bad_dec_len = validate_reading("00412.7", 0.995, n_digits=5, n_decimals=2, prev_reading="00400.10")
+    assert res_bad_dec_len["status"] == "REVIEW"
+    assert "WRONG_DECIMAL_LENGTH" in res_bad_dec_len["flags"]
+
 
 def test_validate_reading_detection_format_and_require_prev():
     no_det = validate_reading("", 0.0, detect_ok=False)
@@ -114,11 +140,11 @@ def test_validate_reading_detection_format_and_require_prev():
     assert bad_fmt["status"] == "REVIEW"
     assert bad_fmt["flags"] == ["INVALID_FORMAT"]
 
-    bad_dec = validate_reading("00123.45", 0.999)
+    bad_dec = validate_reading("00123.4567", 0.999)
     assert bad_dec["status"] == "REVIEW"
     assert bad_dec["flags"] == ["INVALID_FORMAT"]
 
-    wrong_len = validate_reading("1234", 0.999)
+    wrong_len = validate_reading("123", 0.999)
     assert "WRONG_LENGTH" in wrong_len["flags"]
 
     req_prev = validate_reading("00135.120", 0.999, require_prev=True)

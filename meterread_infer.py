@@ -50,9 +50,10 @@ def letterbox_rgb(
     return canvas, pad_x, pad_y, new_w, new_h
 
 
-def unletterbox_mask(mask_sq: np.ndarray, orig_h: int, orig_w: int, target: int = 320) -> np.ndarray:
-    """Slice away letterbox padding from a square predicted mask."""
-    pad_x, pad_y, new_w, new_h, _ = letterbox_params(orig_h, orig_w, target)
+def unletterbox_mask(mask_sq: np.ndarray, orig_h: int, orig_w: int, target: int | None = None) -> np.ndarray:
+    """Slice away letterbox padding from a square predicted mask (supports 160x160 or 320x320)."""
+    t = int(mask_sq.shape[0]) if target is None else int(target)
+    pad_x, pad_y, new_w, new_h, _ = letterbox_params(orig_h, orig_w, t)
     return mask_sq[pad_y : pad_y + new_h, pad_x : pad_x + new_w]
 
 
@@ -154,7 +155,7 @@ def confidence_tier(score: float, review_thr: float = 0.95, high_thr: float = 0.
 
 
 def split_reading_parts(pred: str) -> tuple[str | None, str | None, bool]:
-    """Parse 'XXXXX' or 'XXXXX.YYY' into (int_reading, dec_reading, format_ok)."""
+    """Parse 'XXXX..XXXXXX' or '<int>.<1..3 red dec>' into (int_reading, dec_reading, format_ok)."""
     if not isinstance(pred, str) or not pred:
         return None, None, False
     if "." not in pred:
@@ -165,7 +166,7 @@ def split_reading_parts(pred: str) -> tuple[str | None, str | None, bool]:
     if len(parts) != 2:
         return None, None, False
     int_p, dec_p = parts
-    if not int_p.isdigit() or not dec_p.isdigit() or len(dec_p) != 3:
+    if not int_p.isdigit() or not dec_p.isdigit() or not (1 <= len(dec_p) <= 3):
         return None, None, False
     return int_p, dec_p, True
 
@@ -174,6 +175,7 @@ def validate_reading(
     pred: str,
     conf: float,
     n_digits: int | None = None,
+    n_decimals: int | None = None,
     prev_reading: str | None = None,
     history_usages: list[int] | None = None,
     conf_thr: float = 0.95,
@@ -212,9 +214,11 @@ def validate_reading(
         }
 
     flags: list[str] = []
-    ok_len = (len(int_part) == n_digits) if n_digits is not None else (len(int_part) in (5, 6))
+    ok_len = (len(int_part) == n_digits) if n_digits is not None else (4 <= len(int_part) <= 6)
     if not ok_len:
         flags.append("WRONG_LENGTH")
+    if n_decimals is not None and len(dec_part or "") != n_decimals:
+        flags.append("WRONG_DECIMAL_LENGTH")
     if conf < conf_thr:
         flags.append("LOW_CONFIDENCE")
     if orient_prob < orient_thr:
@@ -297,6 +301,7 @@ class MeterReadONNX:
         self,
         image: str | Path | Image.Image,
         n_digits: int | None = None,
+        n_decimals: int | None = None,
         prev_reading: str | None = None,
         history_usages: list[int] | None = None,
         close_ksize: int = 0,
@@ -328,7 +333,7 @@ class MeterReadONNX:
         logits_d = self.det_sess.run(None, {self.det_key: to_nchw_norm(det_in[None], self.mean, self.std)})[0]
         pred_mask = (logits_d[0, 0] >= thr_logit).astype(np.uint8)
         if dc.get("letterbox", False):
-            pred_mask = unletterbox_mask(pred_mask, oh, ow, sz)
+            pred_mask = unletterbox_mask(pred_mask, oh, ow, int(pred_mask.shape[0]))
 
         strip, box = warp_meter_strip(
             orig,
@@ -372,6 +377,7 @@ class MeterReadONNX:
             txts[0],
             mis[0],
             n_digits=n_digits,
+            n_decimals=n_decimals,
             prev_reading=prev_reading,
             history_usages=history_usages,
             conf_thr=float(rc["conf_thr"]),
@@ -402,7 +408,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Run MeterRead-VN ONNX on a single image.")
     ap.add_argument("image")
     ap.add_argument("--release-dir", default=str(Path(__file__).resolve().parent))
-    ap.add_argument("--n-digits", type=int, choices=[5, 6], default=None)
+    ap.add_argument("--n-digits", type=int, choices=[4, 5, 6], default=None)
+    ap.add_argument("--n-decimals", type=int, choices=[0, 1, 2, 3], default=None)
     ap.add_argument("--prev", default=None)
     ap.add_argument("--require-prev", action="store_true")
     ap.add_argument("--int8", action="store_true")
@@ -413,6 +420,7 @@ if __name__ == "__main__":
             MeterReadONNX(args.release_dir, use_int8=args.int8).predict(
                 args.image,
                 n_digits=args.n_digits,
+                n_decimals=args.n_decimals,
                 prev_reading=args.prev,
                 close_ksize=args.close_ksize,
                 require_prev=args.require_prev,
